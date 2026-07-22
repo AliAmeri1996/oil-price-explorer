@@ -110,3 +110,9 @@ def get_news():#the API returns a JSON response with lots of articles.
 
     return articles
 
+
+
+#6-building the Streamlit interface
+
+st.markdown("<h1 style='text-align: center;'>Live Geopolitical Oil Price Impact Explorer</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center;'>Explore how major geopolitical events impact global oil prices in real time.</p>", unsafe_allow_html=True)
