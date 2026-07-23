@@ -2,6 +2,7 @@ import yfinance as yf
 import os
 import sqlite3 
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st 
 import requests
 import pandas as pd 
@@ -164,3 +165,21 @@ st.markdown(f"**Event:** {selected_description}")#displays the event description
 
 # get price data
 df = get_price_data(selected_date)#calls your function to download WTI and Brent prices 30 days before and after the selected event date.
+
+
+#9-Plotly chart
+
+fig=go.Figure() #creates an empty Plotly chart that you'll add lines to.
+fig.add_trace(go.Scatter(x=df.index, y=df['WTI'], name='WTI', line=dict(color='blue'))) #adds the WTI price line to the chart. x is the dates, y is the prices, name is the legend label, color is the line colour.
+fig.add_trace(go.Scatter(x=df.index, y=df['Brent'], name='Brent', line=dict(color='orange')))#adds the Brent price line to the chart. x is the dates, y is the prices, name is the legend label, color is the line colour.
+
+fig.add_vline(x=pd.to_datetime(selected_date).timestamp() * 1000, line_dash="dash", line_color="red", annotation_text=selected_event)#adds a vertical red dashed line at the exact event date with the event name as a label. This is the key visual — it shows exactly when the event happened on the chart.
+
+fig.update_layout(
+    title=f"Oil Prices Around: {selected_event}",
+    xaxis_title="Date",
+    yaxis_title="Price (USD)",
+    height=500
+)
+
+st.plotly_chart(fig, use_container_width=True)
