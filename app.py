@@ -5,6 +5,10 @@ import plotly.express as px
 import streamlit as st 
 import requests
 import pandas as pd 
+import time
+
+
+
 
 #1- create a database
 def create_database():# creating the database
@@ -87,12 +91,23 @@ def get_price_data(date, days=30):
 
 #4-gets today's live WTI and Brent prices
 
-def get_liveprices():
-    wti=yf.download('CL=F', period='1d')
-    brent=yf.download('BZ=F', period='1d')
+def get_live_prices():
+    wti=yf.download('CL=F', period='5d')#period='5d' gets the last 5 trading day
+    brent=yf.download('BZ=F', period='5d')
 
     wti=wti.droplevel(1,axis=1)
     brent=brent.droplevel(1,axis=1)
+
+    wti_price = wti['Close'].iloc[-1]
+    wti_prev = wti['Close'].iloc[-2]
+    
+    brent_price = brent['Close'].iloc[-1]
+    brent_prev = brent['Close'].iloc[-2]
+
+    wti_change=((wti_price-wti_prev)/wti_prev) * 100
+    brent_change=((brent_price-brent_prev)/brent_prev) * 100
+
+    return {'WTI': wti_price, 'Brent': brent_price, 'WTI_change': wti_change, 'Brent_change': brent_change}
 
 
 
@@ -116,3 +131,22 @@ def get_news():#the API returns a JSON response with lots of articles.
 
 st.markdown("<h1 style='text-align: center;'>Live Geopolitical Oil Price Impact Explorer</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center;'>Explore how major geopolitical events impact global oil prices in real time.</p>", unsafe_allow_html=True)
+
+#7- showing the live prices of Brent and WTI
+
+st.markdown("---") #draws a horizontal dividing line across the page. Just for visual separation.
+col1, col2 = st.columns(2) #splits the page into two equal columns side by side.
+prices = get_live_prices()#calls your function to get today's live WTI and Brent prices and stores them in a dictionary.
+with col1:# everthing indented under this goes in the left column
+    st.metric(label="WTI Crude Oil (Live)",value=f"${prices['WTI']:.2f}",delta=f"{prices['WTI_change']:.2f}%")
+
+with col2:
+    st.metric(label="Brent Crude Oil (Live)", value=f"${prices['Brent']:.2f}", delta=f"{prices['Brent_change']:.2f}%")#displays a metric box with a label and value. The :.2f formats the number to 2 decimal places so you get $72.45 not $72.4523847.
+
+st.markdown("---")#same but for the right column, showing Brent price.
+
+
+
+events=get_events()#calls your function to fetch all events from the SQLite database
+event_names=[event[0] for event in events]#loops through that list and extracts just the name (index 0) from each tuple, giving you a clean list of names like
+selected_event=st.selectbox("Select a geoplitical event:", event_names)#creates a dropdown menu in the app showing all the event names. Whatever the user selects gets stored in selected_event.
