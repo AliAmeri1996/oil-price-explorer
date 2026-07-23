@@ -42,7 +42,9 @@ def create_database():# creating the database
     conn.commit()  # saves the changes
     conn.close()   # closes the connection
     
-create_database()
+db_path = os.path.join(os.path.dirname(__file__), 'events.db')
+if not os.path.exists(db_path):
+    create_database()
 
 
 
