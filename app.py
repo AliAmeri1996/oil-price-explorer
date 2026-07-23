@@ -183,3 +183,25 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
+
+
+
+#add the stats panel below the chart — price change %, volatility spike.
+
+
+st.markdown("### Key Statistics")
+
+col1, col2,col3= st.columns(3)
+
+price_before = df['WTI'].iloc[0]
+price_after = df['WTI'].iloc[-1]
+price_change = ((price_after - price_before) / price_before) * 100
+volatility = df['WTI'].std()
+spread_avg = (df['Brent'] - df['WTI']).mean()
+
+with col1:
+    st.metric("WTI Price Change (30 days)", f"{price_change:.2f}%")
+with col2:
+    st.metric("WTI Volatility (Std)", f"${volatility:.2f}")
+with col3:
+    st.metric("Avg Spread (Brent-WTI)", f"${spread_avg:.2f}")
