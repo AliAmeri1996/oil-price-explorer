@@ -150,3 +150,17 @@ st.markdown("---")#same but for the right column, showing Brent price.
 events=get_events()#calls your function to fetch all events from the SQLite database
 event_names=[event[0] for event in events]#loops through that list and extracts just the name (index 0) from each tuple, giving you a clean list of names like
 selected_event=st.selectbox("Select a geoplitical event:", event_names)#creates a dropdown menu in the app showing all the event names. Whatever the user selects gets stored in selected_event.
+
+
+
+
+#8-add the price chart
+
+# get the date of the selected event
+selected_date=[event[1] for event in events if event[0]== selected_event][0]#loops through all events and finds the date (index 1) of whichever event the user selected from the dropdown.
+selected_description= [event[2] for event in events if event[0]==selected_event][0]#same but gets the description (index 2) of the selected event.
+
+st.markdown(f"**Event:** {selected_description}")#displays the event description on the page so the user can read what happened.
+
+# get price data
+df = get_price_data(selected_date)#calls your function to download WTI and Brent prices 30 days before and after the selected event date.
