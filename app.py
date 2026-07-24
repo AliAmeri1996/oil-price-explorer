@@ -17,7 +17,7 @@ def create_database():# creating the database
     cursor=conn.cursor() #the tool you use to send SQL commands to it
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS events(
-            name TEXT,
+            name TEXT UNIQUE,
             date TEXT,
             description TEXT
                    )
@@ -136,7 +136,7 @@ st.markdown("<h1 style='text-align: center;'>Live Geopolitical Oil Price Impact 
 st.markdown("<p style='text-align: center;'>Explore how major geopolitical events impact global oil prices in real time.</p>", unsafe_allow_html=True)
 
 #7- showing the live prices of Brent and WTI
-
+# event dropdown
 st.markdown("---") #draws a horizontal dividing line across the page. Just for visual separation.
 col1, col2 = st.columns(2) #splits the page into two equal columns side by side.
 prices = get_live_prices()#calls your function to get today's live WTI and Brent prices and stores them in a dictionary.
@@ -153,6 +153,8 @@ st.markdown("---")#same but for the right column, showing Brent price.
 events=get_events()#calls your function to fetch all events from the SQLite database
 event_names=[event[0] for event in events]#loops through that list and extracts just the name (index 0) from each tuple, giving you a clean list of names like
 selected_event=st.selectbox("Select a geoplitical event:", event_names)#creates a dropdown menu in the app showing all the event names. Whatever the user selects gets stored in selected_event.
+
+
 
 
 
@@ -222,3 +224,29 @@ for article in articles:
     st.markdown(f"{article['description']}")
     st.markdown(f"[Read More]({article ['url']})")
     st.markdown("---")
+
+
+#12-Add the "add event" form so you can add new events without touching the code
+
+
+st.markdown("---")
+st.markdown("### Add a New Event")
+
+
+with st.form("add_event_form"):
+    new_name = st.text_input("Event Name")#a text box for the event name
+    new_date = st.date_input("Event Date")#a date picker for the event date
+    new_description = st.text_area("Event Description")#a larger text box for the description
+    submitted = st.form_submit_button("Add Event")#the submit button that triggers the save when clicked
+
+
+if submitted:
+    conn=sqlite3.connect(os.path.join(os.path.dirname(__file__), 'events.db'))
+    cursor=conn.cursor()
+    cursor.execute("INSERT OR IGNORE INTO events (name, date, description) VALUES (?, ?, ?)",
+                      (new_name, str(new_date), new_description))
+
+    conn.commit()
+    conn.close()
+    st.success(f"Event '{new_name}' added successfully!")
+    st.rerun()
