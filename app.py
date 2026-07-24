@@ -188,7 +188,7 @@ st.plotly_chart(fig, use_container_width=True)
 
 
 
-#add the stats panel below the chart — price change %, volatility spike.
+#10-add the stats panel below the chart — price change %, volatility spike.
 
 
 st.markdown("### Key Statistics")
@@ -207,3 +207,18 @@ with col2:
     st.metric("WTI Volatility (Std)", f"${volatility:.2f}")
 with col3:
     st.metric("Avg Spread (Brent-WTI)", f"${spread_avg:.2f}")
+
+
+
+#11-news section,showing live energy headlines from NewsAPI
+
+st.markdown("---")
+st.markdown("### Latest Energy News")
+
+articles=get_news()
+
+for article in articles:
+    st.markdown(f"**{article ['title']}**")#It displays the article title in bold text. The f"..." is an f-string that inserts the actual title from the article dictionary, and the **...** is markdown syntax for bold.
+    st.markdown(f"{article['description']}")
+    st.markdown(f"[Read More]({article ['url']})")
+    st.markdown("---")
