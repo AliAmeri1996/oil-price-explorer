@@ -177,7 +177,13 @@ fig=go.Figure() #creates an empty Plotly chart that you'll add lines to.
 fig.add_trace(go.Scatter(x=df.index, y=df['WTI'], name='WTI', line=dict(color='blue'))) #adds the WTI price line to the chart. x is the dates, y is the prices, name is the legend label, color is the line colour.
 fig.add_trace(go.Scatter(x=df.index, y=df['Brent'], name='Brent', line=dict(color='orange')))#adds the Brent price line to the chart. x is the dates, y is the prices, name is the legend label, color is the line colour.
 
-fig.add_vline(x=pd.to_datetime(selected_date).timestamp() * 1000, line_dash="dash", line_color="red", annotation_text=selected_event)#adds a vertical red dashed line at the exact event date with the event name as a label. This is the key visual — it shows exactly when the event happened on the chart.
+fig.add_vline(
+    x=pd.to_datetime(selected_date).timestamp() * 1000,
+    line_dash="dash",
+    line_color="red",
+    annotation_text=f"{selected_event}<br>{selected_date}",
+    annotation_position="top"
+)#adds a vertical red dashed line at the exact event date with the event name as a label. This is the key visual — it shows exactly when the event happened on the chart.
 
 fig.update_layout(
     title=f"Oil Prices Around: {selected_event}",
